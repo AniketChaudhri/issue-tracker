@@ -1,0 +1,7 @@
+# gitleaks config: the default rules, plus an allowlist for known test fixtures.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Demo API tokens (dev-<login>) created by cmd/seed; public fixtures, not secrets"
+regexes = ['''dev-(alice|bob|carol|dave|erin|scriptbot)''']
