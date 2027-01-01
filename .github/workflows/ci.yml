@@ -1,0 +1,90 @@
+# CI: runs on every pull request and every push to main.
+# A PR can merge only when all jobs are green (set in the branch ruleset).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - name: go vet
+        run: go vet ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - name: unit tests (race detector on)
+        run: go test -race -coverprofile=cover.out ./...
+      - name: coverage summary
+        run: go tool cover -func=cover.out | tail -1
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  e2e:
+    name: end-to-end (whole stack in Docker)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: start the stack
+        run: docker compose up -d --build
+      - name: wait for nginx -> api
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs -H 'Authorization: Bearer dev-alice' localhost:8080/api/v1/me && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: smoke test
+        run: sh scripts/smoke.sh http://localhost:8080
+      - name: short load test (SLO thresholds must pass)
+        run: docker run --rm -i --network issue-tracker_default -e BASE=http://nginx -e DURATION=20s grafana/k6 run -q - < k6/load.js
+      - name: logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+
+  publish:
+    name: publish image
+    runs-on: ubuntu-latest
+    needs: [test, e2e, secrets]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: build and push (tag = short commit SHA, plus "main")
+        run: |
+          IMAGE=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          SHA=$(git rev-parse --short=7 HEAD)
+          docker build --build-arg VERSION=$SHA -t $IMAGE:$SHA -t $IMAGE:main .
+          docker push $IMAGE:$SHA
+          docker push $IMAGE:main
+          echo "Published $IMAGE:$SHA" >> $GITHUB_STEP_SUMMARY

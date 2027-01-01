@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Issue Tracker</h1>
+    <label>Signed in as
+      <select id="user">
+        <option>alice</option><option>bob</option><option>carol</option>
+        <option>dave</option><option>erin</option><option>scriptbot</option>
+      </select>
+    </label>
+  </header>
+
+  <main>
+    <section id="left">
+      <form id="search-form">
+        <input id="q" placeholder='Search: status:open component:editor crash' autocomplete="off">
+        <button>Search</button>
+      </form>
+      <div id="filters">
+        <button data-view="list" class="active">Recently updated</button>
+        <button data-view="new">+ New issue</button>
+      </div>
+      <div id="facets"></div>
+      <ul id="results"></ul>
+      <div id="pager"></div>
+    </section>
+
+    <section id="right">
+      <div id="detail"><p class="muted">Select an issue.</p></div>
+    </section>
+  </main>
+
+  <footer id="trace">No requests yet.</footer>
+  <script src="/app.js"></script>
+</body>
+</html>

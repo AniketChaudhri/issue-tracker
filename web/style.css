@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: #1d2430; background: #f5f6f8; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #1d2430; color: #fff; }
+header h1 { font-size: 18px; margin: 0; }
+main { display: grid; grid-template-columns: 420px 1fr; gap: 16px; padding: 16px 20px 60px; }
+section { background: #fff; border: 1px solid #dde1e7; border-radius: 6px; padding: 14px; min-height: 70vh; }
+input, select, textarea, button { font: inherit; }
+input, textarea, select { border: 1px solid #c8cdd5; border-radius: 4px; padding: 6px 8px; }
+button { border: 1px solid #c8cdd5; background: #fff; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+button.primary, #search-form button { background: #2f6fed; color: #fff; border-color: #2f6fed; }
+#search-form { display: flex; gap: 6px; }
+#search-form input { flex: 1; }
+#filters { display: flex; gap: 6px; margin: 10px 0; }
+#filters .active { background: #e8eefc; border-color: #2f6fed; }
+#facets { font-size: 12px; color: #555; margin-bottom: 8px; }
+#facets span { display: inline-block; margin: 2px 6px 2px 0; padding: 1px 6px; background: #eef0f3; border-radius: 10px; }
+#results { list-style: none; padding: 0; margin: 0; }
+#results li { padding: 8px; border-bottom: 1px solid #eef0f3; cursor: pointer; }
+#results li:hover { background: #f5f8ff; }
+#results .meta { font-size: 12px; color: #667; }
+.badge { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; background: #eef0f3; margin-right: 4px; }
+.badge.p0 { background: #fbd5d5; } .badge.p1 { background: #fde8c8; }
+.badge.open { background: #d8ecff; } .badge.in_progress { background: #fff3c4; } .badge.resolved, .badge.closed { background: #d9f2df; }
+#pager { display: flex; justify-content: space-between; margin-top: 8px; }
+.muted { color: #889; }
+.field { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; margin: 6px 0; }
+.comment { border-top: 1px solid #eef0f3; padding: 8px 0; }
+.error { color: #b00020; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 6px 20px; background: #fff; border-top: 1px solid #dde1e7; font: 12px ui-monospace, monospace; color: #445; }

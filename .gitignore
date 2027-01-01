@@ -1,0 +1,10 @@
+# binaries
+/bin/
+*.exe
+# local overrides and secrets: never commit
+.env
+*.local.yml
+# editor
+.vscode/
+.idea/
+.deploy-history

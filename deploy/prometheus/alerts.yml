@@ -1,0 +1,41 @@
+# Alert rules. Each alert should link to a runbook in docs/runbooks/.
+groups:
+  - name: issue-tracker
+    rules:
+      - alert: APIHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="api",code=~"5.."}[2m]))
+            / clamp_min(sum(rate(http_requests_total{job="api",route!~"/metrics|/healthz|/readyz"}[2m])), 0.001) > 0.02
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: "More than 2% of API requests are failing"
+          runbook: docs/runbooks/api-errors.md
+      - alert: APISlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="api",route=~"/api/.*"}[5m]))) > 0.5
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "API p95 latency above 500ms"
+          runbook: docs/runbooks/api-latency.md
+      - alert: DBPoolSaturated
+        expr: go_sql_in_use_connections{job="api"} / go_sql_max_open_connections{job="api"} > 0.9
+        for: 2m
+        labels: { severity: warn }
+        annotations:
+          summary: "DB connection pool above 90% on {{ $labels.instance }}"
+          runbook: docs/runbooks/api-latency.md
+      - alert: SearchIndexLagging
+        expr: rabbitmq_queue_messages_ready{queue="search-indexer"} > 100
+        for: 5m
+        labels: { severity: warn }
+        annotations:
+          summary: "Search indexer queue is backing up"
+          runbook: docs/runbooks/indexer-lag.md
+      - alert: EventsNotPublished
+        expr: increase(events_published_total{result="error"}[5m]) > 0
+        labels: { severity: warn }
+        annotations:
+          summary: "Issue events failed to publish; search is missing changes"
+          runbook: docs/runbooks/indexer-lag.md

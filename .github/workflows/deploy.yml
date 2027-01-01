@@ -1,0 +1,28 @@
+# CD: deploy a published image tag to an environment.
+# Runs on a self-hosted runner (your laptop), because that's where "prod" lives.
+# Rollback = run this again with the previous tag.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to deploy (short commit SHA from the publish job)"
+        required: true
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [staging, prod]
+        default: staging
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    # GitHub environments can require a reviewer before prod deploys start.
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: rolling deploy
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/issue-tracker
+        run: sh scripts/deploy.sh "${{ inputs.tag }}"
